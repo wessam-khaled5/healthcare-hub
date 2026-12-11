@@ -28,7 +28,9 @@ out/
 .mongo-data3/
 .mongodb-data/
 .mongodb-data-run/
+.mdb-live/
 .mongo-sock/
+.mdb-live.log*
 .mongo.log*
 .mongo2.log*
 .mongo3.log*
