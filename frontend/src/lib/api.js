@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+// Same-origin "/api" → Vite proxies to Express :3000 (avoids browser CORS issues).
+// Override with VITE_API_URL including "/api" if needed.
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 const api = axios.create({
   baseURL: API_BASE_URL,

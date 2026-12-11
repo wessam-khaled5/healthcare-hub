@@ -21,7 +21,12 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    const redirectPath = user?.role === "doctor" ? "/doctor/dashboard" : "/";
+    const redirectPath =
+      user?.role === "admin"
+        ? "/admin"
+        : user?.role === "doctor"
+          ? "/doctor/dashboard"
+          : "/";
     return <Navigate to={redirectPath} replace />;
   }
 

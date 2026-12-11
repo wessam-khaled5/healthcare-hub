@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -13,11 +13,7 @@ export default function DoctorDashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("token");
-        
-        const res = await axios.get("http://localhost:3000/api/doctors/dashboard", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await api.get("/doctors/dashboard");
         setData(res.data);
       } catch (err) {
         console.error("MongoDB Sync Error:", err);

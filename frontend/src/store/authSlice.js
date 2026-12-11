@@ -8,12 +8,25 @@ const initialState = {
   error: null,
 };
 
+function normalizeAuthPayload(data) {
+  // Backend returns { token, role, userName, id } — map to { token, user } for Redux.
+  if (data?.user) return data;
+  return {
+    ...data,
+    user: {
+      id: data?.id ?? data?.userId,
+      name: data?.userName ?? data?.name,
+      role: data?.role,
+    },
+  };
+}
+
 export const login = createAsyncThunk(
   "auth/login",
   async (credentials, { rejectWithValue }) => {
     try {
       const res = await api.post("/auth/login", credentials);
-      return res.data;
+      return normalizeAuthPayload(res.data);
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Login failed");
     }
@@ -25,7 +38,7 @@ export const register = createAsyncThunk(
   async (data, { rejectWithValue }) => {
     try {
       const res = await api.post("/auth/register", data);
-      return res.data;
+      return normalizeAuthPayload(res.data);
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || "Registration failed");
     }

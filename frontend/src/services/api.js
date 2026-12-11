@@ -1,8 +1,11 @@
 /**
  * API Service Layer - Complete (Patient + Doctor)
+ *
+ * Paths include "/api/...". Use same-origin + Vite proxy → backend :3001
+ * (see vite.config.js). Optional: VITE_API_URL=http://localhost:3001
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const BASE_URL = import.meta.env.VITE_API_URL || "";
 
 /* ───────────────── AUTH HEADERS ───────────────── */
 export function authHeaders() {
@@ -22,7 +25,7 @@ async function handleResponse(res) {
       localStorage.removeItem("userName");
       localStorage.removeItem("role");
     }
-    const msg = data.message || data.error || data.detail || "Request failed";
+    const msg = data.message || data.error || data.detail || `Request failed (${res.status})`;
     throw new Error(msg);
   }
   return data;
@@ -30,8 +33,17 @@ async function handleResponse(res) {
 
 async function request(path, options = {}) {
   const url = path.startsWith("http") ? path : `${BASE_URL}${path}`;
-  const res = await fetch(url, options);
-  return handleResponse(res);
+  try {
+    const res = await fetch(url, options);
+    return handleResponse(res);
+  } catch (err) {
+    if (err instanceof TypeError) {
+      throw new Error(
+        "Cannot reach the backend. Is it running on port 3001?"
+      );
+    }
+    throw err;
+  }
 }
 
 /* ───────────────── AUTH ───────────────── */

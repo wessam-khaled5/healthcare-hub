@@ -43,6 +43,10 @@ export const login = async (req, res) => {
         const match = await bcrypt.compare(password, user.password);
         if (!match) return res.status(400).send({ message: "Invalid credentials" });
 
+        if (user.isBlocked) {
+            return res.status(403).json({ message: "Your account has been blocked. Contact support." });
+        }
+
         const token = jwt.sign(
             { id: user._id, role: user.role },
             process.env.JWT_SECRET || "lab4key",

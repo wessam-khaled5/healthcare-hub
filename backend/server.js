@@ -13,9 +13,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+// Allow the Vite frontend (any localhost port) to call the API directly.
+app.use(cors({
+    origin: true,
+    credentials: true,
+}));
 app.use(express.json());
 
 app.get('/', (req, res) => {
@@ -31,7 +35,10 @@ app.use("/api/admin", adminRoutes);
 connection().then(() => {
     app.listen(PORT, () => {
         console.log(`Server is running on http://localhost:${PORT}`);
+        console.log(`API routes: /api/auth /api/doctors /api/patients /api/appointments /api/admin`);
     });
 }).catch(err => {
-    console.error('Failed to start server:', err);
+    console.error('Failed to start server — is MongoDB running and MONGODB_URI correct in backend/.env?');
+    console.error(err.message || err);
+    process.exit(1);
 });

@@ -103,20 +103,28 @@ export const getMyProfile = async (req, res) => {
 export const updateMyProfile = async (req, res) => {
     try {
         const { specialtyId, bio, phone } = req.body;
+        const updates = {};
 
-      
-        const specialtyExists = await Specialty.findById(specialtyId);
-        if (!specialtyExists) {
-            return res.status(400).json({
-                message: "Invalid specialty"
-            });
+        if (bio !== undefined) updates.bio = bio;
+        if (phone !== undefined) updates.phone = phone;
+
+        if (specialtyId) {
+            const specialtyExists = await Specialty.findById(specialtyId);
+            if (!specialtyExists) {
+                return res.status(400).json({ message: "Invalid specialty" });
+            }
+            updates.specialtyId = specialtyId;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ message: "No fields to update" });
         }
 
         const doctor = await Doctor.findOneAndUpdate(
             { userId: req.user.id },
-            { specialtyId, bio, phone },
+            updates,
             { new: true, upsert: true }
-        );
+        ).populate("userId", "name email").populate("specialtyId", "name description");
 
         res.status(200).json({
             message: "Profile updated successfully",
@@ -189,6 +197,10 @@ export const getMyAppointments = async (req, res) => {
     try {
         const doctor = await Doctor.findOne({ userId: req.user.id });
 
+        if (!doctor) {
+            return res.status(404).json({ message: "Doctor profile not found" });
+        }
+
         const appointments = await Appointment.find({
             doctorId: doctor._id
         }).populate("patientId", "name email");
@@ -217,6 +229,10 @@ export const updateAppointmentStatus = async (req, res) => {
         }
 
         const doctor = await Doctor.findOne({ userId: req.user.id });
+
+        if (!doctor) {
+            return res.status(404).json({ message: "Doctor profile not found" });
+        }
 
         const appointment = await Appointment.findOneAndUpdate(
             { _id: id, doctorId: doctor._id },
